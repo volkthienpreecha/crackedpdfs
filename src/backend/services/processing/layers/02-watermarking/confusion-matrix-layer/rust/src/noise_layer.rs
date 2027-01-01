@@ -48,6 +48,51 @@ impl Default for NoiseLayerConfig {
     }
 }
 
+impl NoiseLayerConfig {
+    /// Reads the `NOISE_LAYER_*` environment variables. Unset or empty ones keep their default.
+    pub fn from_env() -> Result<Self> {
+        Self::from_lookup(|name| std::env::var(name).ok())
+    }
+
+    fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Result<Self> {
+        let lookup = |name: &str| lookup(name).filter(|value| !value.trim().is_empty());
+        let mut cfg = Self::default();
+
+        if let Some(value) = lookup("NOISE_LAYER_DPI") {
+            cfg.dpi = parse_setting("NOISE_LAYER_DPI", &value, |dpi: &f32| {
+                dpi.is_finite() && *dpi > 0.0
+            })?;
+        }
+        if let Some(value) = lookup("NOISE_LAYER_EPSILON") {
+            cfg.noise_epsilon = parse_setting("NOISE_LAYER_EPSILON", &value, |eps: &f64| {
+                eps.is_finite() && *eps >= 0.0
+            })?;
+        }
+        if let Some(value) = lookup("NOISE_LAYER_JPEG_QUALITY") {
+            cfg.jpeg_quality =
+                parse_setting("NOISE_LAYER_JPEG_QUALITY", &value, |quality: &u8| {
+                    (1..=100).contains(quality)
+                })?;
+        }
+        cfg.weights_override = lookup("NOISE_LAYER_WEIGHTS_PATH").map(PathBuf::from);
+
+        Ok(cfg)
+    }
+}
+
+fn parse_setting<T: std::str::FromStr>(
+    name: &str,
+    value: &str,
+    is_valid: impl Fn(&T) -> bool,
+) -> Result<T> {
+    value
+        .trim()
+        .parse()
+        .ok()
+        .filter(is_valid)
+        .ok_or_else(|| anyhow!("{name} has an invalid value: {value}"))
+}
+
 /// Struct returned by the layer after successful processing.
 #[derive(Debug)]
 pub struct LayerOutput {
@@ -401,4 +446,55 @@ fn vgg16_configuration() -> Vec<Vec<i64>> {
         vec![512, 512, 512],
         vec![512, 512, 512],
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn config(vars: &[(&str, &str)]) -> Result<NoiseLayerConfig> {
+        NoiseLayerConfig::from_lookup(|name| {
+            vars.iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| value.to_string())
+        })
+    }
+
+    #[test]
+    fn settings_come_from_the_environment() {
+        let cfg = config(&[
+            ("NOISE_LAYER_DPI", "150"),
+            ("NOISE_LAYER_EPSILON", "0.005"),
+            ("NOISE_LAYER_JPEG_QUALITY", "90"),
+            ("NOISE_LAYER_WEIGHTS_PATH", "/opt/vgg16.ot"),
+        ])
+        .unwrap();
+
+        assert_eq!(cfg.dpi, 150.0);
+        assert_eq!(cfg.noise_epsilon, 0.005);
+        assert_eq!(cfg.jpeg_quality, 90);
+        assert_eq!(cfg.weights_override, Some(PathBuf::from("/opt/vgg16.ot")));
+    }
+
+    #[test]
+    fn unset_and_empty_settings_keep_the_defaults() {
+        let cfg = config(&[("NOISE_LAYER_DPI", ""), ("NOISE_LAYER_WEIGHTS_PATH", "")]).unwrap();
+
+        assert_eq!(cfg.dpi, DEFAULT_TARGET_DPI);
+        assert_eq!(cfg.noise_epsilon, DEFAULT_NOISE_EPSILON);
+        assert_eq!(cfg.jpeg_quality, DEFAULT_JPEG_QUALITY);
+        assert_eq!(cfg.weights_override, None);
+    }
+
+    #[test]
+    fn bad_settings_are_named_in_the_error() {
+        for (name, value) in [
+            ("NOISE_LAYER_DPI", "0"),
+            ("NOISE_LAYER_EPSILON", "-1"),
+            ("NOISE_LAYER_JPEG_QUALITY", "101"),
+        ] {
+            let error = config(&[(name, value)]).unwrap_err().to_string();
+            assert!(error.contains(name), "{error}");
+        }
+    }
 }

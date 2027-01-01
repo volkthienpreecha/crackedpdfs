@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
-use noise_stuffy_layer::{process_pdf, NoiseLayerConfig};
+use noise_stuffy_layer::{process_pdf_with_config, NoiseLayerConfig};
 
 fn main() -> Result<()> {
     let mut args = std::env::args().skip(1);
@@ -14,9 +14,9 @@ fn main() -> Result<()> {
         .map(PathBuf::from)
         .unwrap_or_else(|| std::env::current_dir().expect("cwd"));
 
-    let _config = NoiseLayerConfig::default();
+    let config = NoiseLayerConfig::from_env()?;
 
-    let result = process_pdf(input, &output)?;
+    let result = process_pdf_with_config(input, &output, &config)?;
 
     println!(
         "✅ Generated noisy PDF with {} pages at {}",
