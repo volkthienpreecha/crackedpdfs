@@ -1,0 +1,41 @@
+name: Confusion matrix image
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - ".github/workflows/confusion-matrix-image.yml"
+      - "src/backend/services/processing/layers/02-watermarking/path-utils.ts"
+      - "src/backend/services/processing/layers/02-watermarking/confusion-matrix-layer/**"
+      - "!src/backend/services/processing/layers/02-watermarking/confusion-matrix-layer/*.md"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    name: Build and run the Lambda image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: src/backend/services/processing/layers/02-watermarking/confusion-matrix-layer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build -f Dockerfile -t confusion-matrix-layer ..
+      - name: Process a PDF through the Lambda handler
+        run: node docker-smoke-test.mjs confusion-matrix-layer
+      - name: Rust tests
+        run: |
+          docker build -f Dockerfile --target rust-builder -t rust-builder ..
+          docker run --rm rust-builder cargo test --release --locked
