@@ -204,64 +204,21 @@ AWS_S3_BUCKET_PROCESSED=solvance-protected
 
 ## AWS Deployment
 
-### Lambda Layer (for <10MB PDFs)
+The [Dockerfile](./Dockerfile) builds a Lambda image with the Rust binary, Pdfium, libtorch, the
+VGG16 weights and the handler. It has to be an image, because libtorch alone is larger than the
+250 MB limit for zip deployments and Lambda layers.
 
 ```bash
-# Create Lambda layer with Rust binary + Pdfium
-mkdir -p lambda-layer/bin
-cp binaries/noise_stuffy_layer lambda-layer/bin/
-cp binaries/libpdfium.so lambda-layer/bin/
-cp binaries/libnoise_stuffy_layer.so lambda-layer/bin/
-
-cd lambda-layer
-zip -r ../confusion-matrix-layer.zip .
-aws lambda publish-layer-version \
-  --layer-name confusion-matrix-rust \
-  --zip-file fileb://../confusion-matrix-layer.zip
-```
-
-### ECS Fargate (for >10MB PDFs)
-
-**Dockerfile:**
-```dockerfile
-FROM rust:1.89 AS builder
-WORKDIR /build
-COPY rust/ .
-RUN cargo build --release
-
-FROM amazon/aws-lambda-nodejs:20
-RUN yum install -y wget tar
-WORKDIR ${LAMBDA_TASK_ROOT}
-
-# Copy Rust binary
-COPY --from=builder /build/target/release/noise_stuffy_layer /usr/local/bin/
-
-# Install Pdfium
-RUN wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz && \
-    tar -xzf pdfium-linux-x64.tgz && \
-    mv lib/libpdfium.so /usr/local/lib/ && \
-    rm -rf pdfium-linux-x64.tgz lib
-
-# Install LibTorch
-RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.16.0%2Bcpu.zip && \
-    unzip libtorch-shared-with-deps-2.16.0+cpu.zip && \
-    mv libtorch /opt/ && \
-    rm libtorch-shared-with-deps-2.16.0+cpu.zip
-
-ENV LD_LIBRARY_PATH="/usr/local/lib:/opt/libtorch/lib:${LD_LIBRARY_PATH}"
-
-COPY . .
-RUN npm install --production
-
-CMD ["aws-lambda-handler.handler"]
-```
-
-**Deploy:**
-```bash
-docker build -t confusion-matrix-ecs .
-docker tag confusion-matrix-ecs:latest <ECR_URI>:latest
+npm run docker:build
+docker tag confusion-matrix-layer:latest <ECR_URI>:latest
 docker push <ECR_URI>:latest
 ```
+
+To check an image on Linux, `npm run docker:test` starts it and sends a PDF through the handler. CI
+does the same when this folder changes.
+
+Outside Lambda, for example on ECS, the image serves the same handler over HTTP on port 8080, at
+`/2015-03-31/functions/function/invocations`.
 
 ## Performance
 

@@ -7,7 +7,8 @@
     "build:rust": "cd rust && chmod +x build.sh && ./build.sh",
     "validate": "node -e \"require('./cli-executor').validateBinarySetup().then(r => console.log(r))\"",
     "test:cli": "cd rust && cargo test",
-    "docker:build": "docker build -t confusion-matrix-layer:latest .",
+    "docker:build": "docker build --platform linux/amd64 -f Dockerfile -t confusion-matrix-layer:latest ..",
+    "docker:test": "node docker-smoke-test.mjs confusion-matrix-layer:latest",
     "docker:push": "docker tag confusion-matrix-layer:latest ${ECR_URI}:latest && docker push ${ECR_URI}:latest"
   },
   "dependencies": {
