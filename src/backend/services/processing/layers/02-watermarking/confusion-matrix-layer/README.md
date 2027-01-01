@@ -91,14 +91,14 @@ This creates:
 
 **Linux:**
 ```bash
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-linux-x64.tgz
 tar -xzf pdfium-linux-x64.tgz -C binaries/
 mv binaries/lib/libpdfium.so binaries/
 ```
 
 **macOS:**
 ```bash
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-arm64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-mac-arm64.tgz
 tar -xzf pdfium-mac-arm64.tgz -C binaries/
 mv binaries/lib/libpdfium.dylib binaries/
 ```

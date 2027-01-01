@@ -15,13 +15,13 @@ cd ..
 
 # 2. Download Pdfium (choose your platform)
 # Linux:
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-linux-x64.tgz
 tar -xzf pdfium-linux-x64.tgz
 cp lib/libpdfium.so binaries/
 rm -rf lib include pdfium-linux-x64.tgz
 
 # macOS:
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-arm64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-mac-arm64.tgz
 tar -xzf pdfium-mac-arm64.tgz
 cp lib/libpdfium.dylib binaries/
 rm -rf lib include pdfium-mac-arm64.tgz
@@ -101,7 +101,7 @@ cargo build --release
 **Linux (Ubuntu/Debian):**
 ```bash
 cd binaries
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-linux-x64.tgz
 tar -xzf pdfium-linux-x64.tgz
 mv lib/libpdfium.so .
 rm -rf lib include pdfium-linux-x64.tgz
@@ -111,7 +111,7 @@ chmod +x libpdfium.so
 **macOS:**
 ```bash
 cd binaries
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-arm64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-mac-arm64.tgz
 tar -xzf pdfium-mac-arm64.tgz
 mv lib/libpdfium.dylib .
 rm -rf lib include pdfium-mac-arm64.tgz

@@ -198,7 +198,7 @@ fn render_document_pages(document: &PdfDocument<'_>, dpi: f32) -> Result<Vec<Pag
             .render_with_config(&config)
             .context("pdfium failed to render page")?;
 
-        let rgb = bitmap.as_image().to_rgb8();
+        let rgb = bitmap.as_image()?.to_rgb8();
 
         rendered.push(PageImage { image: rgb, dpi });
     }

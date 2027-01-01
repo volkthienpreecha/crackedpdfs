@@ -63,27 +63,27 @@ OS_NAME="$(uname -s)"
 ARCH="$(uname -m)"
 
 # These must match the crates in confusion-matrix-layer/rust/Cargo.lock: tch 0.28 builds only against
-# libtorch 2.16, and pdfium-render 0.8.36 expects the functions in Pdfium 7350.
+# libtorch 2.16, and pdfium-render 0.9.8 expects the functions in Pdfium 8179.
 LIBTORCH_VERSION="2.16"
-PDFIUM_BUILD="7350"
+PDFIUM_BUILD="8179"
 
 case "$OS_NAME" in
   Linux)
     PLATFORM_KEY="linux"
     DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.16.0%2Bcpu.zip"
     LIBTORCH_SENTINEL="$LIBTORCH_DIR/lib/libtorch.so"
-    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-linux-x64.tgz"
+    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8179/pdfium-linux-x64.tgz"
     PDFIUM_LIB_NAME="libpdfium.so"
     ;;
   Darwin)
     PLATFORM_KEY="mac"
     if [ "$ARCH" = "arm64" ]; then
       DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-macos-arm64-2.16.0.zip"
-      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-mac-arm64.tgz"
+      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8179/pdfium-mac-arm64.tgz"
     else
       # PyTorch no longer publishes libtorch for Intel Macs, so a build of 2.16 has to be supplied.
       DEFAULT_LIBTORCH_URL=""
-      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-mac-x64.tgz"
+      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8179/pdfium-mac-x64.tgz"
     fi
     LIBTORCH_SENTINEL="$LIBTORCH_DIR/lib/libtorch.dylib"
     PDFIUM_LIB_NAME="libpdfium.dylib"
@@ -92,7 +92,7 @@ case "$OS_NAME" in
     PLATFORM_KEY="windows"
     DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-win-shared-with-deps-2.16.0%2Bcpu.zip"
     LIBTORCH_SENTINEL="$LIBTORCH_DIR/lib/torch_cpu.dll"
-    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-win-x64.tgz"
+    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8179/pdfium-win-x64.tgz"
     PDFIUM_LIB_NAME="pdfium.dll"
     ;;
   *)
