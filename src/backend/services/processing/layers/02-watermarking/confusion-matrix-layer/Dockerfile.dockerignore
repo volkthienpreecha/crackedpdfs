@@ -1,0 +1,6 @@
+# The build context is the 02-watermarking folder, because the handler imports ../path-utils.
+*
+!path-utils.ts
+!confusion-matrix-layer/*.ts
+!confusion-matrix-layer/rust
+confusion-matrix-layer/rust/target
