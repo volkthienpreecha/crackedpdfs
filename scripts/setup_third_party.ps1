@@ -27,8 +27,8 @@ $pdfiumWorkDir = Join-Path $thirdParty "pdfium-windows"
 New-Item -ItemType Directory -Force -Path $thirdParty | Out-Null
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 
-$defaultLibTorchUrl = "https://download.pytorch.org/libtorch/cu121/libtorch-win-shared-with-deps-2.3.0.zip"
-$defaultPdfiumUrl = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/6666/pdfium-win-x64.tgz"
+$defaultLibTorchUrl = "https://download.pytorch.org/libtorch/cpu/libtorch-win-shared-with-deps-2.16.0%2Bcpu.zip"
+$defaultPdfiumUrl = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-win-x64.tgz"
 
 $libtorchUrl = if ($env:LIBTORCH_URL) { $env:LIBTORCH_URL } else { $defaultLibTorchUrl }
 $pdfiumUrl = if ($env:PDFIUM_URL) { $env:PDFIUM_URL } else { $defaultPdfiumUrl }

@@ -15,13 +15,13 @@ cd ..
 
 # 2. Download Pdfium (choose your platform)
 # Linux:
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-linux-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz
 tar -xzf pdfium-linux-x64.tgz
 cp lib/libpdfium.so binaries/
 rm -rf lib include pdfium-linux-x64.tgz
 
 # macOS:
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-mac-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-x64.tgz
 tar -xzf pdfium-mac-x64.tgz
 cp lib/libpdfium.dylib binaries/
 rm -rf lib include pdfium-mac-x64.tgz
@@ -36,7 +36,7 @@ npm run validate
 
 ### Required Software
 
-1. **Rust Toolchain** (>= 1.75)
+1. **Rust Toolchain** (>= 1.89)
    ```bash
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    source $HOME/.cargo/env
@@ -46,14 +46,14 @@ npm run validate
    - For custom installation:
      ```bash
      # Linux CPU
-     wget https://download.pytorch.org/libtorch/cpu/libtorch-cxx11-abi-shared-with-deps-2.1.0%2Bcpu.zip
-     unzip libtorch-cxx11-abi-shared-with-deps-2.1.0+cpu.zip
+     wget https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.16.0%2Bcpu.zip
+     unzip libtorch-shared-with-deps-2.16.0+cpu.zip
      export LIBTORCH=$(pwd)/libtorch
      export LD_LIBRARY_PATH=$LIBTORCH/lib:$LD_LIBRARY_PATH
      
-     # macOS CPU
-     wget https://download.pytorch.org/libtorch/cpu/libtorch-macos-2.1.0.zip
-     unzip libtorch-macos-2.1.0.zip
+     # macOS CPU (Apple Silicon)
+     wget https://download.pytorch.org/libtorch/cpu/libtorch-macos-arm64-2.16.0.zip
+     unzip libtorch-macos-arm64-2.16.0.zip
      export LIBTORCH=$(pwd)/libtorch
      export DYLD_LIBRARY_PATH=$LIBTORCH/lib:$DYLD_LIBRARY_PATH
      ```
@@ -101,7 +101,7 @@ cargo build --release
 **Linux (Ubuntu/Debian):**
 ```bash
 cd binaries
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-linux-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz
 tar -xzf pdfium-linux-x64.tgz
 mv lib/libpdfium.so .
 rm -rf lib include pdfium-linux-x64.tgz
@@ -111,7 +111,7 @@ chmod +x libpdfium.so
 **macOS:**
 ```bash
 cd binaries
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-mac-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-x64.tgz
 tar -xzf pdfium-mac-x64.tgz
 mv lib/libpdfium.dylib .
 rm -rf lib include pdfium-mac-x64.tgz

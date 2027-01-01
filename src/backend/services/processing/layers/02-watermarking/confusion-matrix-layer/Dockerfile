@@ -1,7 +1,7 @@
 # Multi-stage Dockerfile for AWS Lambda/ECS deployment
 # Includes Rust binary, Pdfium, and LibTorch dependencies
 
-FROM rust:1.75-slim AS rust-builder
+FROM rust:1.89-slim AS rust-builder
 
 WORKDIR /build
 
@@ -39,17 +39,17 @@ COPY --from=rust-builder /build/target/release/noise_stuffy_layer /usr/local/bin
 RUN chmod +x /usr/local/bin/noise_stuffy_layer
 
 # Install Pdfium library
-RUN wget -q https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-linux-x64.tgz && \
+RUN wget -q https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz && \
     tar -xzf pdfium-linux-x64.tgz && \
     mkdir -p /usr/local/lib && \
     cp lib/libpdfium.so /usr/local/lib/ && \
     rm -rf pdfium-linux-x64.tgz lib include
 
 # Install LibTorch (CPU version for Lambda cost optimization)
-RUN wget -q https://download.pytorch.org/libtorch/cpu/libtorch-cxx11-abi-shared-with-deps-2.1.0%2Bcpu.zip && \
-    unzip -q libtorch-cxx11-abi-shared-with-deps-2.1.0+cpu.zip && \
+RUN wget -q https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.16.0%2Bcpu.zip && \
+    unzip -q libtorch-shared-with-deps-2.16.0+cpu.zip && \
     mv libtorch /opt/ && \
-    rm libtorch-cxx11-abi-shared-with-deps-2.1.0+cpu.zip
+    rm libtorch-shared-with-deps-2.16.0+cpu.zip
 
 # Download VGG16 weights (528MB - bake into image for Lambda cold start optimization)
 RUN mkdir -p /opt/ml/weights && \

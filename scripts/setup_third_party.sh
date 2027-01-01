@@ -62,31 +62,34 @@ need_cmd tar
 OS_NAME="$(uname -s)"
 ARCH="$(uname -m)"
 
+# These must match the crates in confusion-matrix-layer/rust/Cargo.lock: tch 0.28 builds only against
+# libtorch 2.16, and pdfium-render 0.8.36 expects the functions in Pdfium 7350.
 case "$OS_NAME" in
   Linux)
     PLATFORM_KEY="linux"
-    DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-cxx11-abi-shared-with-deps-2.1.0%2Bcpu.zip"
+    DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.16.0%2Bcpu.zip"
     LIBTORCH_SENTINEL="$LIBTORCH_DIR/lib/libtorch.so"
-    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/6666/pdfium-linux-x64.tgz"
+    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-linux-x64.tgz"
     PDFIUM_LIB_NAME="libpdfium.so"
     ;;
   Darwin)
     PLATFORM_KEY="mac"
     if [ "$ARCH" = "arm64" ]; then
-      DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-macos-arm64-2.1.0.zip"
-      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/6666/pdfium-mac-arm64.tgz"
+      DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-macos-arm64-2.16.0.zip"
+      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-mac-arm64.tgz"
     else
-      DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-macos-2.1.0.zip"
-      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/6666/pdfium-mac-x64.tgz"
+      # PyTorch no longer publishes libtorch for Intel Macs, so a build of 2.16 has to be supplied.
+      DEFAULT_LIBTORCH_URL=""
+      DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-mac-x64.tgz"
     fi
     LIBTORCH_SENTINEL="$LIBTORCH_DIR/lib/libtorch.dylib"
     PDFIUM_LIB_NAME="libpdfium.dylib"
     ;;
   MINGW*|MSYS*|CYGWIN*)
     PLATFORM_KEY="windows"
-    DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cu121/libtorch-win-shared-with-deps-2.3.0.zip"
+    DEFAULT_LIBTORCH_URL="https://download.pytorch.org/libtorch/cpu/libtorch-win-shared-with-deps-2.16.0%2Bcpu.zip"
     LIBTORCH_SENTINEL="$LIBTORCH_DIR/lib/torch_cpu.dll"
-    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/6666/pdfium-win-x64.tgz"
+    DEFAULT_PDFIUM_URL="https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-win-x64.tgz"
     PDFIUM_LIB_NAME="pdfium.dll"
     ;;
   *)
@@ -100,6 +103,11 @@ PDFIUM_WORK_DIR="$THIRD_PARTY/pdfium-$PLATFORM_KEY"
 
 LIBTORCH_URL="${LIBTORCH_URL:-$DEFAULT_LIBTORCH_URL}"
 PDFIUM_URL="${PDFIUM_URL:-$DEFAULT_PDFIUM_URL}"
+
+if [ -z "$LIBTORCH_URL" ]; then
+  echo "Error: there is no official libtorch 2.16 for Intel Macs. Set LIBTORCH_URL to your own build." >&2
+  exit 1
+fi
 
 libtorch_filename=$(basename "${LIBTORCH_URL%%\?*}")
 pdfium_filename=$(basename "${PDFIUM_URL%%\?*}")
@@ -164,7 +172,11 @@ install_pdfium() {
   rm -rf "$PDFIUM_WORK_DIR"
   mkdir -p "$PDFIUM_WORK_DIR"
   tar -xzf "$PDFIUM_ARCHIVE" -C "$PDFIUM_WORK_DIR"
-  local source="$PDFIUM_WORK_DIR/bin/$PDFIUM_LIB_NAME"
+  # The Windows archive keeps the library in bin/, the Linux and macOS ones in lib/.
+  local source="$PDFIUM_WORK_DIR/lib/$PDFIUM_LIB_NAME"
+  if [ "$PLATFORM_KEY" = "windows" ]; then
+    source="$PDFIUM_WORK_DIR/bin/$PDFIUM_LIB_NAME"
+  fi
   if [ ! -f "$source" ]; then
     echo "Pdfium archive did not contain $PDFIUM_LIB_NAME" >&2
     exit 1

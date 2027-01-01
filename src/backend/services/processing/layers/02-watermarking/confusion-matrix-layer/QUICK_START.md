@@ -10,7 +10,7 @@ cd src/backend/services/processing/layers/02-watermarking/confusion-matrix-layer
 cd rust && chmod +x build.sh && ./build.sh && cd ..
 
 # Download Pdfium (Linux example)
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-linux-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz
 tar -xzf pdfium-linux-x64.tgz && mv lib/libpdfium.so binaries/ && rm -rf lib include pdfium-linux-x64.tgz
 
 # Validate
