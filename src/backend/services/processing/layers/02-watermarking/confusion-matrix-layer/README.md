@@ -70,9 +70,9 @@ bash scripts/setup_third_party.sh
 pwsh -File scripts/setup_third_party.ps1
 ```
 
-Use the `--force` flag if you need to redownload newer builds. You need it once if
-you set this up before libtorch 2.16 and Pdfium 7350. After running the
-script, export `LIBTORCH=<repo>/third_party/libtorch` (or set it via `.env`) so
+Rerunning the script replaces a libtorch or Pdfium that is the wrong version for
+the Rust layer. Use `--force` (`-Force` in PowerShell) to download both again
+anyway. After running the script, export `LIBTORCH=<repo>/third_party/libtorch` (or set it via `.env`) so
 `cargo` and `tch` can resolve the shared libraries.
 
 ### 1. Build Rust Binary

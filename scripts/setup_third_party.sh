@@ -64,6 +64,9 @@ ARCH="$(uname -m)"
 
 # These must match the crates in confusion-matrix-layer/rust/Cargo.lock: tch 0.28 builds only against
 # libtorch 2.16, and pdfium-render 0.8.36 expects the functions in Pdfium 7350.
+LIBTORCH_VERSION="2.16"
+PDFIUM_BUILD="7350"
+
 case "$OS_NAME" in
   Linux)
     PLATFORM_KEY="linux"
@@ -129,8 +132,9 @@ maybe_verify() {
 download_file() {
   local url="$1"
   local dest="$2"
+  local force="$3"
 
-  if [ "$FORCE_DOWNLOAD" -eq 0 ] && [ -f "$dest" ]; then
+  if [ "$force" -eq 0 ] && [ -f "$dest" ]; then
     log "Using cached $(basename "$dest")"
     return
   fi
@@ -142,10 +146,33 @@ download_file() {
   mv "$tmp" "$dest"
 }
 
+# Both archives record their version. Nothing is printed when the record is missing, as it can be in
+# a custom build, and that copy is then kept.
+installed_libtorch_version() {
+  if [ -f "$LIBTORCH_DIR/build-version" ]; then
+    tr -d '[:space:]' <"$LIBTORCH_DIR/build-version"
+  fi
+}
+
+installed_pdfium_build() {
+  if [ -f "$PDFIUM_WORK_DIR/VERSION" ]; then
+    tr -d '\r' <"$PDFIUM_WORK_DIR/VERSION" | sed -n 's/^BUILD=//p'
+  fi
+}
+
 install_libtorch() {
-  if [ "$FORCE_DOWNLOAD" -eq 0 ] && [ -f "$LIBTORCH_SENTINEL" ]; then
-    log "libtorch already installed at $LIBTORCH_DIR"
-    return
+  local force="$FORCE_DOWNLOAD"
+  if [ "$force" -eq 0 ] && [ -f "$LIBTORCH_SENTINEL" ]; then
+    local installed
+    installed="$(installed_libtorch_version)"
+    case "$installed" in
+      ""|"$LIBTORCH_VERSION"|"$LIBTORCH_VERSION".*)
+        log "libtorch ${installed:-(unknown version)} already installed at $LIBTORCH_DIR"
+        return
+        ;;
+    esac
+    log "Replacing libtorch $installed, because the Rust layer needs $LIBTORCH_VERSION"
+    force=1
   fi
 
   if [ -z "$LIBTORCH_URL" ]; then
@@ -153,7 +180,7 @@ install_libtorch() {
     exit 1
   fi
 
-  download_file "$LIBTORCH_URL" "$LIBTORCH_ARCHIVE"
+  download_file "$LIBTORCH_URL" "$LIBTORCH_ARCHIVE" "$force"
   maybe_verify "${LIBTORCH_SHA256:-}" "$LIBTORCH_ARCHIVE"
   log "Extracting libtorch..."
   rm -rf "$LIBTORCH_DIR"
@@ -161,12 +188,22 @@ install_libtorch() {
 }
 
 install_pdfium() {
-  if [ "$FORCE_DOWNLOAD" -eq 0 ] && [ -f "$PDFIUM_SENTINEL" ]; then
-    log "Pdfium already available at $PDFIUM_SENTINEL"
-    return
+  local force="$FORCE_DOWNLOAD"
+  if [ "$force" -eq 0 ]; then
+    local installed
+    installed="$(installed_pdfium_build)"
+    # A custom PDFIUM_URL may point at any build, so only the default one is checked.
+    if [ -n "$installed" ] && [ "$installed" != "$PDFIUM_BUILD" ] && [ "$PDFIUM_URL" = "$DEFAULT_PDFIUM_URL" ]; then
+      log "Replacing Pdfium $installed, because the Rust layer needs $PDFIUM_BUILD"
+      # The archive has the same name in every release, so a cached one is out of date too.
+      force=1
+    elif [ -f "$PDFIUM_SENTINEL" ]; then
+      log "Pdfium ${installed:-(unknown build)} already available at $PDFIUM_SENTINEL"
+      return
+    fi
   fi
 
-  download_file "$PDFIUM_URL" "$PDFIUM_ARCHIVE"
+  download_file "$PDFIUM_URL" "$PDFIUM_ARCHIVE" "$force"
   maybe_verify "${PDFIUM_SHA256:-}" "$PDFIUM_ARCHIVE"
   log "Extracting Pdfium..."
   rm -rf "$PDFIUM_WORK_DIR"

@@ -27,6 +27,10 @@ $pdfiumWorkDir = Join-Path $thirdParty "pdfium-windows"
 New-Item -ItemType Directory -Force -Path $thirdParty | Out-Null
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 
+# These must match the crates in confusion-matrix-layer/rust/Cargo.lock.
+$libtorchVersion = "2.16"
+$pdfiumBuild = "7350"
+
 $defaultLibTorchUrl = "https://download.pytorch.org/libtorch/cpu/libtorch-win-shared-with-deps-2.16.0%2Bcpu.zip"
 $defaultPdfiumUrl = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7350/pdfium-win-x64.tgz"
 
@@ -38,10 +42,11 @@ $pdfiumArchive = Join-Path $thirdParty (Resolve-FileName $pdfiumUrl)
 function Download-File {
     param(
         [string]$Url,
-        [string]$Destination
+        [string]$Destination,
+        [bool]$Redownload
     )
 
-    if (-not $Force.IsPresent -and (Test-Path $Destination)) {
+    if (-not $Redownload -and (Test-Path $Destination)) {
         Write-Info "Using cached $(Split-Path $Destination -Leaf)"
         return
     }
@@ -69,13 +74,36 @@ function Verify-Checksum {
     }
 }
 
+# Both archives record their version. Nothing is returned when the record is missing, as it can be in
+# a custom build, and that copy is then kept.
+function Get-LibTorchVersion {
+    $file = Join-Path $libtorchDir "build-version"
+    if (Test-Path $file) {
+        return (Get-Content -Raw $file).Trim()
+    }
+}
+
+function Get-PdfiumBuild {
+    $file = Join-Path $pdfiumWorkDir "VERSION"
+    if (Test-Path $file) {
+        $line = Get-Content $file | Where-Object { $_ -match '^BUILD=' } | Select-Object -First 1
+        if ($line) { return ($line -replace '^BUILD=', '').Trim() }
+    }
+}
+
 function Install-LibTorch {
-    if (-not $Force.IsPresent -and (Test-Path $libtorchSentinel)) {
-        Write-Info "libtorch already installed at $libtorchDir"
-        return
+    $redownload = $Force.IsPresent
+    if (-not $redownload -and (Test-Path $libtorchSentinel)) {
+        $installed = Get-LibTorchVersion
+        if (-not $installed -or $installed -eq $libtorchVersion -or $installed.StartsWith("$libtorchVersion.")) {
+            Write-Info "libtorch $installed already installed at $libtorchDir"
+            return
+        }
+        Write-Info "Replacing libtorch $installed, because the Rust layer needs $libtorchVersion"
+        $redownload = $true
     }
 
-    Download-File -Url $libtorchUrl -Destination $libtorchArchive
+    Download-File -Url $libtorchUrl -Destination $libtorchArchive -Redownload $redownload
     Verify-Checksum -FilePath $libtorchArchive -Expected $env:LIBTORCH_SHA256
 
     Write-Info "Extracting libtorch..."
@@ -84,16 +112,25 @@ function Install-LibTorch {
 }
 
 function Install-Pdfium {
-    if (-not $Force.IsPresent -and (Test-Path $pdfiumSentinel)) {
-        Write-Info "Pdfium already available at $pdfiumSentinel"
-        return
+    $redownload = $Force.IsPresent
+    if (-not $redownload) {
+        $installed = Get-PdfiumBuild
+        # A custom PDFIUM_URL may point at any build, so only the default one is checked.
+        if ($installed -and $installed -ne $pdfiumBuild -and $pdfiumUrl -eq $defaultPdfiumUrl) {
+            Write-Info "Replacing Pdfium $installed, because the Rust layer needs $pdfiumBuild"
+            # The archive has the same name in every release, so a cached one is out of date too.
+            $redownload = $true
+        } elseif (Test-Path $pdfiumSentinel) {
+            Write-Info "Pdfium $installed already available at $pdfiumSentinel"
+            return
+        }
     }
 
     if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) {
         throw "tar.exe is required to extract pdfium-win-x64.tgz. Install the Windows tar utility (Windows 10+ includes it)."
     }
 
-    Download-File -Url $pdfiumUrl -Destination $pdfiumArchive
+    Download-File -Url $pdfiumUrl -Destination $pdfiumArchive -Redownload $redownload
     Verify-Checksum -FilePath $pdfiumArchive -Expected $env:PDFIUM_SHA256
 
     Write-Info "Extracting Pdfium..."
