@@ -55,11 +55,11 @@ export async function executeConfusionMatrixLayer(
     // Environment variables for configuration
     const env = {
       ...process.env,
-      ...(config.dpi && { NOISE_LAYER_DPI: config.dpi.toString() }),
-      ...(config.noiseEpsilon && {
+      ...(config.dpi !== undefined && { NOISE_LAYER_DPI: config.dpi.toString() }),
+      ...(config.noiseEpsilon !== undefined && {
         NOISE_LAYER_EPSILON: config.noiseEpsilon.toString(),
       }),
-      ...(config.jpegQuality && {
+      ...(config.jpegQuality !== undefined && {
         NOISE_LAYER_JPEG_QUALITY: config.jpegQuality.toString(),
       }),
       ...(config.weightsPath && {
