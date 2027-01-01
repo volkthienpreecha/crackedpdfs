@@ -119,5 +119,9 @@
         "eslint-config-next": "^15.5.4",
         "tailwindcss": "^4",
         "typescript": "^7"
+    },
+    "overrides": {
+        "decode-uri-component": "^0.5.1",
+        "ws": "^8.23.4"
     }
 }
