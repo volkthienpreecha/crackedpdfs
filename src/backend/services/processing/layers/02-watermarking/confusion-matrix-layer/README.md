@@ -70,8 +70,9 @@ bash scripts/setup_third_party.sh
 pwsh -File scripts/setup_third_party.ps1
 ```
 
-Use the `--force` flag if you need to redownload newer builds. After running the
-script, export `LIBTORCH=<repo>/third_party/libtorch` (or set it via `.env`) so
+Rerunning the script replaces a libtorch or Pdfium that is the wrong version for
+the Rust layer. Use `--force` (`-Force` in PowerShell) to download both again
+anyway. After running the script, export `LIBTORCH=<repo>/third_party/libtorch` (or set it via `.env`) so
 `cargo` and `tch` can resolve the shared libraries.
 
 ### 1. Build Rust Binary
@@ -90,15 +91,15 @@ This creates:
 
 **Linux:**
 ```bash
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-linux-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz
 tar -xzf pdfium-linux-x64.tgz -C binaries/
 mv binaries/lib/libpdfium.so binaries/
 ```
 
 **macOS:**
 ```bash
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-mac-x64.tgz
-tar -xzf pdfium-mac-x64.tgz -C binaries/
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-arm64.tgz
+tar -xzf pdfium-mac-arm64.tgz -C binaries/
 mv binaries/lib/libpdfium.dylib binaries/
 ```
 
@@ -223,7 +224,7 @@ aws lambda publish-layer-version \
 
 **Dockerfile:**
 ```dockerfile
-FROM rust:1.75 AS builder
+FROM rust:1.89 AS builder
 WORKDIR /build
 COPY rust/ .
 RUN cargo build --release
@@ -236,16 +237,16 @@ WORKDIR ${LAMBDA_TASK_ROOT}
 COPY --from=builder /build/target/release/noise_stuffy_layer /usr/local/bin/
 
 # Install Pdfium
-RUN wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F6666/pdfium-linux-x64.tgz && \
+RUN wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz && \
     tar -xzf pdfium-linux-x64.tgz && \
     mv lib/libpdfium.so /usr/local/lib/ && \
     rm -rf pdfium-linux-x64.tgz lib
 
 # Install LibTorch
-RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-cxx11-abi-shared-with-deps-2.1.0%2Bcpu.zip && \
-    unzip libtorch-cxx11-abi-shared-with-deps-2.1.0+cpu.zip && \
+RUN wget https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.16.0%2Bcpu.zip && \
+    unzip libtorch-shared-with-deps-2.16.0+cpu.zip && \
     mv libtorch /opt/ && \
-    rm libtorch-cxx11-abi-shared-with-deps-2.1.0+cpu.zip
+    rm libtorch-shared-with-deps-2.16.0+cpu.zip
 
 ENV LD_LIBRARY_PATH="/usr/local/lib:/opt/libtorch/lib:${LD_LIBRARY_PATH}"
 
