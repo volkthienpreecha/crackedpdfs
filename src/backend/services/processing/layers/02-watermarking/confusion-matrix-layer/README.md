@@ -70,7 +70,8 @@ bash scripts/setup_third_party.sh
 pwsh -File scripts/setup_third_party.ps1
 ```
 
-Use the `--force` flag if you need to redownload newer builds. After running the
+Use the `--force` flag if you need to redownload newer builds. You need it once if
+you set this up before libtorch 2.16 and Pdfium 7350. After running the
 script, export `LIBTORCH=<repo>/third_party/libtorch` (or set it via `.env`) so
 `cargo` and `tch` can resolve the shared libraries.
 
@@ -97,8 +98,8 @@ mv binaries/lib/libpdfium.so binaries/
 
 **macOS:**
 ```bash
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-x64.tgz
-tar -xzf pdfium-mac-x64.tgz -C binaries/
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-arm64.tgz
+tar -xzf pdfium-mac-arm64.tgz -C binaries/
 mv binaries/lib/libpdfium.dylib binaries/
 ```
 

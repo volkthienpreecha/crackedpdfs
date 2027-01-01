@@ -104,11 +104,6 @@ PDFIUM_WORK_DIR="$THIRD_PARTY/pdfium-$PLATFORM_KEY"
 LIBTORCH_URL="${LIBTORCH_URL:-$DEFAULT_LIBTORCH_URL}"
 PDFIUM_URL="${PDFIUM_URL:-$DEFAULT_PDFIUM_URL}"
 
-if [ -z "$LIBTORCH_URL" ]; then
-  echo "Error: there is no official libtorch 2.16 for Intel Macs. Set LIBTORCH_URL to your own build." >&2
-  exit 1
-fi
-
 libtorch_filename=$(basename "${LIBTORCH_URL%%\?*}")
 pdfium_filename=$(basename "${PDFIUM_URL%%\?*}")
 LIBTORCH_ARCHIVE="$THIRD_PARTY/$libtorch_filename"
@@ -151,6 +146,11 @@ install_libtorch() {
   if [ "$FORCE_DOWNLOAD" -eq 0 ] && [ -f "$LIBTORCH_SENTINEL" ]; then
     log "libtorch already installed at $LIBTORCH_DIR"
     return
+  fi
+
+  if [ -z "$LIBTORCH_URL" ]; then
+    echo "Error: there is no official libtorch 2.16 for Intel Macs. Set LIBTORCH_URL to your own build." >&2
+    exit 1
   fi
 
   download_file "$LIBTORCH_URL" "$LIBTORCH_ARCHIVE"

@@ -21,10 +21,10 @@ cp lib/libpdfium.so binaries/
 rm -rf lib include pdfium-linux-x64.tgz
 
 # macOS:
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-x64.tgz
-tar -xzf pdfium-mac-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-arm64.tgz
+tar -xzf pdfium-mac-arm64.tgz
 cp lib/libpdfium.dylib binaries/
-rm -rf lib include pdfium-mac-x64.tgz
+rm -rf lib include pdfium-mac-arm64.tgz
 
 # Windows: Download manually from releases page, extract pdfium.dll to binaries/
 
@@ -111,10 +111,10 @@ chmod +x libpdfium.so
 **macOS:**
 ```bash
 cd binaries
-wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-x64.tgz
-tar -xzf pdfium-mac-x64.tgz
+wget https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-mac-arm64.tgz
+tar -xzf pdfium-mac-arm64.tgz
 mv lib/libpdfium.dylib .
-rm -rf lib include pdfium-mac-x64.tgz
+rm -rf lib include pdfium-mac-arm64.tgz
 chmod +x libpdfium.dylib
 ```
 
