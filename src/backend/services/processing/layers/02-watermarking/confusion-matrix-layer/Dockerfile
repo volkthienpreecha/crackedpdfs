@@ -8,14 +8,14 @@ FROM public.ecr.aws/amazonlinux/amazonlinux:2023 AS rust-builder
 
 RUN dnf install -y gcc-c++ openssl-devel pkgconf-pkg-config tar gzip unzip && dnf clean all
 
-# tch 0.28 builds only against libtorch 2.16, and pdfium-render 0.8.36 expects Pdfium 7350.
+# tch 0.28 builds only against libtorch 2.16, and pdfium-render 0.9.8 expects Pdfium 8179.
 RUN curl -fsSL -o /tmp/libtorch.zip \
       "https://download.pytorch.org/libtorch/cpu/libtorch-shared-with-deps-2.16.0%2Bcpu.zip" && \
     unzip -q /tmp/libtorch.zip -d /opt && \
     rm /tmp/libtorch.zip
 
 RUN mkdir -p /opt/pdfium /opt/ml/weights && \
-    curl -fsSL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7350/pdfium-linux-x64.tgz" | \
+    curl -fsSL "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8179/pdfium-linux-x64.tgz" | \
       tar -xz -C /opt/pdfium && \
     curl -fsSL -o /opt/ml/weights/vgg16.ot \
       "https://github.com/LaurentMazare/tch-rs/releases/download/mw/vgg16.ot"
