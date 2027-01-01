@@ -219,11 +219,11 @@ tail -f /tmp/dev-server.out.log | grep "Layer 02"
 
 ```bash
 # Build Docker image
-docker build -t confusion-matrix-lambda .
+npm run docker:build
 
 # Tag and push to ECR
 aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com
-docker tag confusion-matrix-lambda:latest <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/confusion-matrix:latest
+docker tag confusion-matrix-layer:latest <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/confusion-matrix:latest
 docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/confusion-matrix:latest
 
 # Create Lambda function
@@ -240,11 +240,11 @@ aws lambda create-function \
 
 ```bash
 # Build and push image
-docker build -t confusion-matrix-ecs .
-docker tag confusion-matrix-ecs:latest <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/confusion-matrix-ecs:latest
+npm run docker:build
+docker tag confusion-matrix-layer:latest <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/confusion-matrix-ecs:latest
 docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/confusion-matrix-ecs:latest
 
-# Create ECS task definition (see README.md)
+# Then create an ECS task definition that uses the image
 ```
 
 ### Environment Variables (AWS)
@@ -254,8 +254,7 @@ docker push <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/confusion-matrix-ecs:la
 AWS_REGION=us-east-1
 AWS_S3_BUCKET=solvance-documents
 AWS_S3_BUCKET_PROCESSED=solvance-protected
-NOISE_LAYER_WEIGHTS_PATH=/opt/ml/weights/vgg16.ot
-LD_LIBRARY_PATH=/usr/local/lib:/opt/libtorch/lib
+# The image already sets the library and weights paths
 ```
 
 ## 🔍 Verification Checklist
